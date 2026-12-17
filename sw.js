@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fudan-2026b-exam-v2';
+const CACHE_NAME = 'fudan-2026b-exam-v3';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', e => {
