@@ -965,6 +965,7 @@
   <div class="thin-progress" id="thinProgress">
     <div class="thin-progress-fill" id="progressFill" style="width:0%"></div>
   </div>
+  <div class="nojs-warn" id="saveWarning" role="alert" hidden>⚠️ 浏览器无法保存进度。关闭前请点右上角 📊 → 复制备份。</div>
 
   <!-- Apple Calendar View -->
   <section class="cal-view active" id="calView">
@@ -1033,6 +1034,7 @@
         <button class="close-btn" id="closeModalBtn">关闭</button>
       </div>
       <div class="stat-grid" id="statGrid"></div>
+      <div class="sheet-group-label">进度保存在当前浏览器。换设备前请复制备份。右上角数字是今日自评次数。</div>
       <div class="plan-box">
         <strong>⚡ 正确打开方式（先建衣架，再挂衣服）：</strong><br>
         1. <strong>先看「🗺️地图」</strong>：花 1 分钟读懂一句话主线，点进任意 1 个板块。<br>
@@ -1237,6 +1239,7 @@
       { id: '选择', label: '✅ 选择热身' },
       { id: 'weak', label: '🔴 弱项/未懂', cls: 'weak' },
       { id: 'unseen', label: '🆕 未刷' },
+      { id: 'easy', label: '🟢 回看秒懂' },
       { id: '名解', label: '名解' },
       { id: '简答', label: '简答' },
       { id: '论述', label: '论述' }
@@ -1247,26 +1250,38 @@
       return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
     }
 
+    const saveWarning = document.getElementById('saveWarning');
+    let readFailed = false;
+    function normalizeState(data) {
+      if (!data?.records || typeof data.records !== 'object' || Array.isArray(data.records)) throw Error('无效进度');
+      if (data.today?.date !== todayStr()) data.today = { date: todayStr(), count: 0 };
+      return { theme: 'auto', shuffle: false, ...data, checkedTasks: data.checkedTasks || {} };
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (!parsed.checkedTasks) parsed.checkedTasks = {};
-          return parsed;
-        }
-      } catch (e) {}
-      return { records: {}, checkedTasks: {}, today: { date: todayStr(), count: 0 }, theme: 'auto', shuffle: false };
+        if (raw) return normalizeState(JSON.parse(raw));
+      } catch (e) {
+        readFailed = true;
+        saveWarning.hidden = false;
+      }
+      return normalizeState({ records: {} });
     }
 
     function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (readFailed) return false;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        saveWarning.hidden = true;
+        return true;
+      } catch (e) {
+        saveWarning.hidden = false;
+        return false;
+      }
     }
 
     let state = loadState();
-    if (!state.today || state.today.date !== todayStr()) {
-      state.today = { date: todayStr(), count: 0 };
-    }
 
     function isoDate(d) {
       const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -1280,6 +1295,7 @@
     let activeFilter = 'all';
     let activeBlock = null;
     let queue = [];
+    let retries = new Set();
     let currentIdx = 0;
     let revealStep = 0;
     let selectedOpts = new Set();
@@ -1334,17 +1350,34 @@
       return map.blocks.find(b => b.chapters.includes(q.chapter)) || null;
     }
 
-    function matchFilter(q) {
+    function inScope(q) {
       if (activeCourse !== '全部' && q.course !== activeCourse) return false;
-      if (activeBlock && (!activeBlock.chapters.includes(q.chapter) || q.course !== activeBlock.course)) return false;
+      return !activeBlock || (q.course === activeBlock.course && activeBlock.chapters.includes(q.chapter));
+    }
+
+    function matchFilter(q) {
+      if (!inScope(q)) return false;
       const rec = getRec(q.id);
+      if (activeFilter === 'easy') return rec.level === 'easy';
+      if (rec.level === 'easy') return false;
       if (activeFilter === 'all') return true;
       if (activeFilter === 'weak') return rec.level === 'hard' || rec.level === 'mid';
       if (activeFilter === 'unseen') return rec.level === 'new';
       return q.type === activeFilter;
     }
 
-    function setViewMode(mode) {
+    function restoreView() {
+      const s = state.session;
+      activeCourse = COURSES.includes(s?.course) ? s.course : '全部';
+      activeFilter = FILTERS.some(f => f.id === s?.filter) ? s.filter : 'all';
+      activeBlock = s?.block?.course === activeCourse && typeof s.block.title === 'string' &&
+        Array.isArray(s.block.chapters) ? s.block : null;
+      if (state.view === 'study' && STUDY_PLAN[s?.date]) selectedDate = s.date;
+      applyTheme();
+      setViewMode(state.view === 'study' && s ? 'study' : state.view === 'map' ? 'map' : 'cal', false);
+    }
+
+    function setViewMode(mode, persist = true) {
       viewMode = mode;
       elTabCal.classList.toggle('active', mode === 'cal');
       elTabMap.classList.toggle('active', mode === 'map');
@@ -1352,37 +1385,57 @@
       elCalView.classList.toggle('active', mode === 'cal');
       elMapView.classList.toggle('active', mode === 'map');
       elStudyWrap.classList.toggle('active', mode === 'study');
-      if (mode === 'cal') {
-        renderCalendar();
-        renderHeader();
-      } else if (mode === 'map') {
-        renderMap();
-        renderHeader();
-      } else {
-        rebuildQueue();
+      if (mode === 'study') return rebuildQueue(persist);
+      if (mode === 'cal') renderCalendar();
+      else renderMap();
+      renderHeader();
+      if (persist) {
+        state.view = mode;
+        saveState();
       }
     }
 
-    function rebuildQueue(keepCurrentId) {
-      let list = QUESTION_BANK.filter(matchFilter);
-      if (state.shuffle) {
-        list = [...list];
-        for (let i = list.length - 1; i > 0; i--) {
+    function startPractice() {
+      // 主动选题可重开已完成的一轮，刷新和切换标签则保持完成状态。
+      if (!state.session?.order?.length) state.session = null;
+      setViewMode('study');
+    }
+
+    function studySession() {
+      return {
+        course: activeCourse, block: activeBlock, filter: activeFilter, date: selectedDate,
+        shuffle: state.shuffle, bankSize: QUESTION_BANK.length,
+        order: queue.map(q => q.id), current: queue[currentIdx]?.id, retries: [...retries],
+        revealStep, selectedOpts: [...selectedOpts], choiceSubmitted
+      };
+    }
+
+    function rebuildQueue(persist = true) {
+      const s = state.session;
+      const resume = s?.course === activeCourse && s.filter === activeFilter && s.shuffle === state.shuffle &&
+        JSON.stringify(s.block) === JSON.stringify(activeBlock) && Array.isArray(s.order) && s.bankSize === QUESTION_BANK.length;
+      // 旧进度、备份和其他标签页的题号都要重新核对掌握状态。
+      queue = QUESTION_BANK.filter(matchFilter);
+      retries = new Set(resume && Array.isArray(s.retries) ? s.retries : []);
+      if (resume) {
+        const rank = new Map(s.order.map((id, i) => [id, i]));
+        queue = queue.filter(q => rank.has(q.id)).sort((a, b) => rank.get(a.id) - rank.get(b.id));
+      } else if (state.shuffle) {
+        for (let i = queue.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
-          [list[i], list[j]] = [list[j], list[i]];
+          [queue[i], queue[j]] = [queue[j], queue[i]];
         }
       } else if (activeFilter === 'weak') {
-        list.sort((a, b) => (getRec(a.id).level === 'hard' ? 0 : 1) - (getRec(b.id).level === 'hard' ? 0 : 1));
+        queue.sort((a, b) => (getRec(a.id).level === 'hard' ? 0 : 1) - (getRec(b.id).level === 'hard' ? 0 : 1));
       }
-      queue = list;
-      if (keepCurrentId) {
-        const idx = queue.findIndex(q => q.id === keepCurrentId);
-        currentIdx = idx >= 0 ? idx : 0;
-      } else {
-        currentIdx = 0;
-      }
+      currentIdx = resume ? Math.max(0, queue.findIndex(q => q.id === s.current)) : 0;
       resetCardState();
-      renderStudy();
+      if (resume && queue.length && queue[currentIdx].id === s.current) {
+        revealStep = [1, 2, 3].includes(s.revealStep) ? s.revealStep : 0;
+        selectedOpts = new Set(Array.isArray(s.selectedOpts) ? s.selectedOpts.filter(o => /^[A-H]$/.test(o)) : []);
+        choiceSubmitted = !!s.choiceSubmitted;
+      }
+      renderStudy(persist);
     }
 
     function resetCardState() {
@@ -1415,11 +1468,7 @@
       }
 
       // Progress line
-      const pool = QUESTION_BANK.filter(q => {
-        if (activeCourse !== '全部' && q.course !== activeCourse) return false;
-        if (activeBlock && (!activeBlock.chapters.includes(q.chapter) || q.course !== activeBlock.course)) return false;
-        return true;
-      });
+      const pool = QUESTION_BANK.filter(inScope);
       const mastered = pool.filter(q => getRec(q.id).level === 'easy').length;
       const pct = pool.length ? Math.round((mastered / pool.length) * 100) : 0;
       elProgressFill.style.width = pct + '%';
@@ -1566,7 +1615,7 @@
 
         cfg.blocks.forEach(blk => {
           const items = allItems.filter(q => blk.chapters.includes(q.chapter));
-          const choices = items.filter(q => q.type === '选择');
+          const choices = items.filter(q => q.type === '选择' && getRec(q.id).level !== 'easy');
           const easy = items.filter(q => getRec(q.id).level === 'easy').length;
           const pct = items.length ? Math.round((easy / items.length) * 100) : 0;
 
@@ -1580,7 +1629,7 @@
               <div class="block-bar"><div class="block-bar-fill" style="width:${pct}%"></div></div>
               <div class="block-btns">
                 ${choices.length ? `<button class="blk-go choice" data-go-course="${course}" data-go-block="${blk.id}" data-go-filter="选择">✅ 先刷选择 (${choices.length})</button>` : ''}
-                <button class="blk-go primary" data-go-course="${course}" data-go-block="${blk.id}" data-go-filter="all">⚡ 刷本块 (${items.length}题)</button>
+                <button class="blk-go primary" data-go-course="${course}" data-go-block="${blk.id}" data-go-filter="${easy === items.length ? 'easy' : 'all'}">${easy === items.length ? '🟢 回看秒懂' : '⚡ 刷本块 (剩' + (items.length - easy) + '题)'}</button>
               </div>
             </div>`;
         });
@@ -1591,22 +1640,27 @@
       elMapInner.innerHTML = html;
     }
 
-    function renderStudy() {
+    function renderStudy(persist = true) {
+      if (persist) {
+        state.view = 'study';
+        state.session = studySession();
+        saveState();
+      }
       renderHeader();
 
       if (!queue.length) {
+        const weak = QUESTION_BANK.filter(q => inScope(q) && ['hard', 'mid'].includes(getRec(q.id).level)).length;
         elCardScroll.innerHTML = `
           <div class="empty-state">
             <div class="big-emoji">🎉</div>
-            <h2>当前筛选下没有题目啦</h2>
-            <p style="font-size:13.5px">切回「🗺️地图」挑下一块，或点顶部胶囊换筛选～</p>
-            <button class="empty-btn" id="resetFilterBtn">查看全部题目</button>
+            <h2>本轮没有待刷题了</h2>
+            <p style="font-size:13.5px">${weak ? '还有 ' + weak + ' 道弱项，可单独复习。' : '已秒懂的题只在「回看秒懂」中出现。'}</p>
+            <button class="empty-btn" id="resetFilterBtn" data-weak="${weak}">${weak ? '复习弱项' : '去地图选题'}</button>
           </div>`;
         elBottomInner.innerHTML = '';
         return;
       }
 
-      if (currentIdx >= queue.length) currentIdx = 0;
       const q = queue[currentIdx];
       const rec = getRec(q.id);
       const blk = findBlockForQuestion(q);
@@ -1629,7 +1683,7 @@
             <span class="badge badge-${q.type}">${q.type}</span>
           </div>
           <div class="meta-right">
-            <span class="pos-num">${currentIdx + 1}/${queue.length}</span>
+            <span class="pos-num">剩 ${queue.length} 题</span>
             <span class="status-dot ${stCls}">${stTxt}</span>
           </div>
         </div>
@@ -1717,9 +1771,9 @@
         elBottomInner.innerHTML = `
           <button class="nav-btn" id="prevBtn" title="上一题">‹</button>
           <div class="rate-group">
-            <button class="rate-btn rate-hard" data-rate="hard">🔴 不会<small>3题后重刷</small></button>
-            <button class="rate-btn rate-mid" data-rate="mid">🟡 模糊<small>10题后重刷</small></button>
-            <button class="rate-btn rate-easy" data-rate="easy">🟢 秒懂<small>下一题</small></button>
+            <button class="rate-btn rate-hard" data-rate="hard">🔴 不会<small>${retryAfter('hard') ? '3题后重刷' : '加入弱项'}</small></button>
+            <button class="rate-btn rate-mid" data-rate="mid">🟡 模糊<small>${retryAfter('mid') ? '10题后重刷' : '加入弱项'}</small></button>
+            <button class="rate-btn rate-easy" data-rate="easy">🟢 秒懂<small>不再推送</small></button>
           </div>
         `;
       }
@@ -1741,31 +1795,31 @@
       setTimeout(() => { try { window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); } catch (e) {} }, 40);
     }
 
+    function retryAfter(level) {
+      if (level === 'easy' || retries.has(queue[currentIdx].id)) return 0;
+      const gap = level === 'hard' ? 3 : 10;
+      return activeFilter !== 'unseen' && activeFilter !== 'easy' && queue.length > gap ? gap : 0;
+    }
+
     function rateCurrent(level) {
       if (!queue.length) return;
-      const q = queue[currentIdx];
+      const gap = retryAfter(level);
+      const [q] = queue.splice(currentIdx, 1);
+      retries.delete(q.id);
       const prev = getRec(q.id);
       state.records[q.id] = { level, seen: (prev.seen || 0) + 1, updatedAt: Date.now() };
+      if (state.today.date !== todayStr()) state.today = { date: todayStr(), count: 0 };
       state.today.count = (state.today.count || 0) + 1;
-      saveState();
 
-      if (level === 'hard') {
-        queue.splice(Math.min(queue.length, currentIdx + 4), 0, q);
-        showToast('🔴 已安排 3 题后杀回马枪');
-        currentIdx++;
-      } else if (level === 'mid') {
-        queue.splice(Math.min(queue.length, currentIdx + 10), 0, q);
-        showToast('🟡 稍后再推一次巩固');
-        currentIdx++;
-      } else {
-        if (activeFilter === 'weak' || activeFilter === 'unseen') queue.splice(currentIdx, 1);
-        else currentIdx++;
-      }
-
-      if (currentIdx >= queue.length) {
+      if (gap) {
+        // 同一轮只补刷一次，避免连续评为弱项时困在前几题。
+        retries.add(q.id);
+        queue = queue.slice(currentIdx).concat(queue.slice(0, currentIdx));
+        queue.splice(gap, 0, q);
         currentIdx = 0;
-        if (queue.length > 0) showToast('🎉 本轮刷完！开启新一轮巩固');
-      }
+        showToast(`已安排 ${gap} 题后重刷`);
+      } else if (level !== 'easy') showToast('已加入弱项，可稍后复习');
+      if (currentIdx >= queue.length) currentIdx = 0;
       resetCardState();
       renderStudy();
     }
@@ -1844,7 +1898,7 @@
         activeCourse = task.course;
         activeBlock = task.chapters ? { course: task.course, title: task.title, chapters: task.chapters } : null;
         activeFilter = task.filter || 'all';
-        setViewMode('study');
+        startPractice();
         return;
       }
     });
@@ -1863,7 +1917,7 @@
       activeBlock = null;
       renderFilterSheet();
       if (viewMode === 'map') { renderMap(); renderHeader(); }
-      else rebuildQueue();
+      else startPractice();
     });
 
     elFilterRow.addEventListener('click', e => {
@@ -1871,8 +1925,7 @@
       if (!btn) return;
       activeFilter = btn.dataset.filter;
       renderFilterSheet();
-      if (viewMode === 'map') setViewMode('study');
-      else rebuildQueue();
+      startPractice();
     });
 
     document.getElementById('clearBlockBtn').addEventListener('click', () => {
@@ -1904,14 +1957,20 @@
       activeCourse = course;
       activeBlock = { course, title: blk.title, chapters: blk.chapters };
       activeFilter = flt;
-      setViewMode('study');
+      startPractice();
     });
 
     elCardScroll.addEventListener('click', e => {
       const optBtn = e.target.closest('[data-opt]');
       if (optBtn) { handleChoiceClick(optBtn.dataset.opt); return; }
       if (e.target.closest('#submitMultiBtn')) { submitChoice(); return; }
-      if (e.target.closest('#resetFilterBtn')) { activeFilter = 'all'; activeBlock = null; rebuildQueue(); return; }
+      const reset = e.target.closest('#resetFilterBtn');
+      if (reset) {
+        if (Number(reset.dataset.weak)) {
+          activeFilter = 'weak';
+          startPractice();
+        } else setViewMode('map');
+      }
     });
 
     elBottomInner.addEventListener('click', e => {
@@ -1950,26 +2009,23 @@
     document.getElementById('importBtn').addEventListener('click', () => {
       const raw = prompt('请粘贴之前复制的进度备份码：');
       if (!raw) return;
-      try {
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed.records === 'object') {
-          state = parsed; saveState(); applyTheme();
-          if (viewMode === 'map') { renderMap(); renderHeader(); }
-          else rebuildQueue();
-          elModal.classList.remove('open');
-          showToast('✅ 进度恢复成功');
-        }
-      } catch (e) { showToast('❌ 备份码格式不正确'); }
+      try { state = normalizeState(JSON.parse(raw)); }
+      catch (e) { showToast('❌ 备份码格式不正确'); return; }
+      readFailed = false;
+      restoreView();
+      elModal.classList.remove('open');
+      if (saveState()) showToast('✅ 进度恢复成功');
     });
 
     document.getElementById('resetBtn').addEventListener('click', () => {
       if (!confirm('确定清空全部四科的刷题记录吗？')) return;
+      readFailed = false;
       state.records = {}; state.today = { date: todayStr(), count: 0 };
-      saveState();
-      if (viewMode === 'map') { renderMap(); renderHeader(); }
-      else rebuildQueue();
+      state.session = null;
+      activeFilter = 'all';
+      setViewMode(viewMode);
       elModal.classList.remove('open');
-      showToast('🗑️ 进度已清空');
+      if (saveWarning.hidden) showToast('🗑️ 进度已清空');
     });
 
     document.addEventListener('keydown', e => {
@@ -1986,9 +2042,23 @@
       elMapInner.innerHTML = '<div class="nojs-warn"><h3>⚠️ 页面加载异常</h3><p>' + String(msg) + '</p></div>';
     };
 
-    applyTheme();
-    renderHeader();
-    renderCalendar();
+    // 其他标签页写入后同步记录，不回写，避免互相覆盖或循环刷新。
+    function syncProgress() {
+      if (!saveWarning.hidden) return;
+      const latest = loadState();
+      if (readFailed) return;
+      const changed = JSON.stringify(latest.records) !== JSON.stringify(state.records);
+      state = latest;
+      applyTheme();
+      if (viewMode === 'study' && changed) rebuildQueue(false);
+      else if (viewMode !== 'study') setViewMode(viewMode, false);
+      else renderHeader();
+    }
+    window.addEventListener('storage', e => {
+      if (e.key === STORAGE_KEY || e.key === null) syncProgress();
+    });
+    window.addEventListener('pageshow', e => { if (e.persisted) syncProgress(); });
+    restoreView();
 
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
       window.addEventListener('load', () => {
