@@ -126,9 +126,9 @@
     }
 
     .mode-tab {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
-      padding: 5px 8px;
+      padding: 5px 7px;
       border-radius: 7px;
       color: var(--text-2);
       white-space: nowrap;
@@ -197,6 +197,216 @@
       background: var(--green);
       transition: width 220ms ease-out;
     }
+
+    /* Apple Calendar Style View */
+    .cal-view {
+      padding: 10px 10px calc(28px + env(safe-area-inset-bottom, 0px));
+      display: none;
+    }
+    .cal-view.active { display: block; }
+
+    .cal-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .cal-head {
+      padding: 12px 14px 8px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .cal-month {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+    .cal-countdown {
+      font-size: 12px;
+      font-weight: 700;
+      color: #ff3b30;
+      background: rgba(255, 59, 48, 0.1);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      border-bottom: 1px solid var(--border);
+      padding: 0 4px 6px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-3);
+    }
+    .cal-weekdays span:nth-child(6),
+    .cal-weekdays span:nth-child(7) { color: var(--text-2); }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+    }
+
+    .cal-cell {
+      min-height: 76px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 4px 3px 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      text-align: left;
+      position: relative;
+      background: var(--surface);
+      transition: background 100ms;
+    }
+    .cal-cell:nth-child(7n) { border-right: none; }
+    .cal-cell.muted { opacity: 0.42; }
+    .cal-cell.selected {
+      background: var(--accent-soft);
+      box-shadow: inset 0 0 0 1.5px var(--accent);
+      z-index: 1;
+    }
+
+    .cal-day-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px;
+    }
+
+    .cal-num {
+      font-size: 12.5px;
+      font-weight: 700;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .cal-num.today {
+      background: #ff3b30;
+      color: #fff;
+    }
+    .cal-num.jan { font-size: 11px; width: auto; padding: 0 4px; }
+    .cal-done-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--green);
+      flex-shrink: 0;
+    }
+
+    .cal-ev {
+      font-size: 10px;
+      line-height: 1.25;
+      font-weight: 600;
+      padding: 2px 4px;
+      border-radius: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .ev-jds { background: rgba(239, 68, 68, 0.14); color: #dc2626; }
+    .ev-jyx { background: rgba(37, 99, 235, 0.14); color: #2563eb; }
+    .ev-rgx { background: rgba(147, 51, 234, 0.14); color: #7e22ce; }
+    .ev-zzs { background: rgba(234, 88, 12, 0.14); color: #c2410c; }
+    .ev-exam { background: #ff3b30; color: #fff; }
+
+    [data-theme="dark"] .ev-jds { background: rgba(248, 113, 113, 0.22); color: #fca5a5; }
+    [data-theme="dark"] .ev-jyx { background: rgba(96, 165, 250, 0.22); color: #93c5fd; }
+    [data-theme="dark"] .ev-rgx { background: rgba(192, 132, 252, 0.22); color: #d8b4fe; }
+    [data-theme="dark"] .ev-zzs { background: rgba(251, 146, 60, 0.22); color: #fdba74; }
+
+    /* Apple Calendar Day Detail Panel */
+    .day-detail {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .day-detail-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .day-detail-title { font-size: 16px; font-weight: 800; }
+    .day-phase {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-2);
+      background: var(--surface-2);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .ev-list { display: flex; flex-direction: column; gap: 8px; }
+    .ev-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 10px 11px;
+      border-left: 4px solid var(--accent);
+    }
+    .ev-row.c-jds { border-left-color: #ef4444; }
+    .ev-row.c-jyx { border-left-color: #2563eb; }
+    .ev-row.c-rgx { border-left-color: #9333ea; }
+    .ev-row.c-zzs { border-left-color: #ea580c; }
+    .ev-row.c-exam { border-left-color: #ff3b30; background: var(--red-soft); }
+
+    .ev-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 2px solid var(--text-3);
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #fff;
+    }
+    .ev-check.checked {
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .ev-body { flex: 1; min-width: 0; }
+    .ev-title { font-size: 14px; font-weight: 700; color: var(--text); }
+    .ev-sub { font-size: 12px; color: var(--text-2); margin-top: 2px; line-height: 1.4; }
+    .ev-go {
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: var(--text);
+      color: var(--bg);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .ev-go:active { transform: scale(0.95); }
 
     /* Map View - Natural Flow (never collapses to 0px) */
     .map-view {
@@ -740,7 +950,8 @@
 <body>
   <header class="header">
     <div class="mode-switch">
-      <button class="mode-tab active" id="tabMap">🗺️地图</button>
+      <button class="mode-tab active" id="tabCal">📅日历</button>
+      <button class="mode-tab" id="tabMap">🗺️地图</button>
       <button class="mode-tab" id="tabStudy">⚡刷题</button>
     </div>
     <button class="scope-trigger" id="scopeTrigger" title="切换科目/题型">
@@ -755,15 +966,19 @@
     <div class="thin-progress-fill" id="progressFill" style="width:0%"></div>
   </div>
 
-  <!-- Map View -->
-  <section class="map-view active" id="mapView">
-    <div class="map-inner" id="mapInner">
+  <!-- Apple Calendar View -->
+  <section class="cal-view active" id="calView">
+    <div class="cal-inner" id="calInner">
       <div class="nojs-warn">
         <h3>⚠️ 当前预览器禁用了交互脚本</h3>
-        <p>如果你是在<strong>微信 / iPhone 文件预览</strong>里直接点开的，系统默认会屏蔽网页交互，所以看不到题目。</p>
-        <p style="margin-top:8px"><strong>✅ 解决方法：</strong>点击右上角或右下角的「<strong>···</strong> / <strong>分享图标</strong>」→ 选择「<strong>用其他应用打开</strong>」→ 选 <strong>Safari / Chrome / 夸克浏览器</strong> 打开即可正常刷题！</p>
+        <p>请使用 <strong>Safari / Chrome 浏览器</strong> 打开网址即可正常使用。</p>
       </div>
     </div>
+  </section>
+
+  <!-- Map View -->
+  <section class="map-view" id="mapView">
+    <div class="map-inner" id="mapInner"></div>
   </section>
 
   <!-- Study View -->
@@ -884,6 +1099,130 @@
       }
     };
 
+    const STUDY_PLAN = {
+      '2026-12-18': {
+        phase: '第1天 · 一轮串线',
+        tasks: [
+          { id: 't-1218-1', cls: 'jds', tag: '近代史', title: '近代史：导言 + 第1章', sub: '挨打与反抗（先看地图主线，再刷选择+主观）', course: '中国近代史纲要', chapters: ['导言', '第一章'], filter: 'all' },
+          { id: 't-1218-2', cls: 'jyx', tag: '教心', title: '教育心理：板块一 学生发展', sub: '皮亚杰、维果茨基最近发展区、个体差异', course: '教育心理学', chapters: ['教育心理学概述', '学习概述', '认知与发展', '智力与个别差异'], filter: 'all' }
+        ]
+      },
+      '2026-12-19': {
+        phase: '第2天 · 一轮串线',
+        tasks: [
+          { id: 't-1219-1', cls: 'rgx', tag: '人格', title: '人格心理：总论 + 精神分析', sub: '人格特征、马斯洛、弗洛伊德/荣格/阿德勒/埃里克森', course: '人格心理学', chapters: ['人格概述', '需要与动机', '研究方法', '发展与能力', '精神分析', '新精神分析'], filter: 'all' },
+          { id: 't-1219-2', cls: 'zzs', tag: '政思', title: '政治思想史：西方古代与中世纪', sub: '柏拉图正义论、亚里士多德城邦政体、双城论', course: '中外政治思想史', chapters: ['古希腊', '中世纪西欧'], filter: 'all' }
+        ]
+      },
+      '2026-12-20': {
+        phase: '第3天 · 一轮串线',
+        tasks: [
+          { id: 't-1220-1', cls: 'jds', tag: '近代史', title: '近代史：第2章 + 第3章', sub: '太平天国/洋务/维新三拨人试错 + 辛亥革命', course: '中国近代史纲要', chapters: ['第二章', '第三章'], filter: 'all' },
+          { id: 't-1220-2', cls: 'jyx', tag: '教心', title: '教育心理：四大学习理论', sub: '行为/认知/建构/人本（核心大题区）', course: '教育心理学', chapters: ['行为学习理论', '认知学习理论', '建构主义与人本主义'], filter: 'all' }
+        ]
+      },
+      '2026-12-21': {
+        phase: '第4天 · 一轮串线',
+        tasks: [
+          { id: 't-1221-1', cls: 'rgx', tag: '人格', title: '人格心理：气质特质 + 行为认知', sub: '大五人格、斯金纳强化惩罚、班杜拉自我效能感', course: '人格心理学', chapters: ['气质与性格', '特质论', '气质与特质', '行为主义', '社会认知'], filter: 'all' },
+          { id: 't-1221-2', cls: 'zzs', tag: '政思', title: '政治思想史：文艺复兴与近代西方', sub: '马基雅维利、社会契约三巨头、孟德斯鸠分权', course: '中外政治思想史', chapters: ['文艺复兴', '近代西方'], filter: 'all' }
+        ]
+      },
+      '2026-12-22': {
+        phase: '第5天 · 一轮串线',
+        tasks: [
+          { id: 't-1222-1', cls: 'jds', tag: '近代史', title: '近代史：第4章 + 第5章', sub: '五四/建党大革命 + 农村包围城市新道路', course: '中国近代史纲要', chapters: ['第四章', '第五章'], filter: 'all' },
+          { id: 't-1222-2', cls: 'jyx', tag: '教心', title: '教育心理：学习动机', sub: '倒U定律、韦纳成败归因、自我效能感', course: '教育心理学', chapters: ['学习动机'], filter: 'all' }
+        ]
+      },
+      '2026-12-23': {
+        phase: '第6天 · 一轮串线',
+        tasks: [
+          { id: 't-1223-1', cls: 'rgx', tag: '人格', title: '人格心理：人本主义 + 扫红灯', sub: '罗杰斯价值条件化/无条件积极关注', course: '人格心理学', chapters: ['人本主义'], filter: 'all' },
+          { id: 't-1223-2', cls: 'zzs', tag: '政思', title: '政治思想史：先秦诸子与秦汉', sub: '儒墨道法四家对比、荀子礼治、董仲舒独尊儒术', course: '中外政治思想史', chapters: ['先秦诸子', '秦汉时期'], filter: 'all' }
+        ]
+      },
+      '2026-12-24': {
+        phase: '第7天 · 一轮串线',
+        tasks: [
+          { id: 't-1224-1', cls: 'jds', tag: '近代史', title: '近代史：第6章 + 第7章', sub: '全民族抗日战争 + 解放战争建立新中国', course: '中国近代史纲要', chapters: ['第六章', '第七章'], filter: 'all' },
+          { id: 't-1224-2', cls: 'jyx', tag: '教心', title: '教育心理：知识/技能/策略/品德', sub: '迁移分类、元认知策略、科尔伯格品德发展', course: '教育心理学', chapters: ['知识与迁移', '技能的学习', '学习策略', '问题解决与创造性', '品德的形成'], filter: 'all' }
+        ]
+      },
+      '2026-12-25': {
+        phase: '第8天 · 一轮收尾',
+        tasks: [
+          { id: 't-1225-1', cls: 'jds', tag: '近代史', title: '近代史：第8章 指定考点', sub: '建国初期巩固政权与社会主义三大改造', course: '中国近代史纲要', chapters: ['第八章（指定考点）'], filter: 'all' },
+          { id: 't-1225-2', cls: 'zzs', tag: '政思', title: '政治思想史：唐宋元明清', sub: '韩愈道统论、范仲淹、郝经用夏变夷、黄宗羲', course: '中外政治思想史', chapters: ['唐宋元时期', '明末清初'], filter: 'all' },
+          { id: 't-1225-3', cls: 'jyx', tag: '教心', title: '教育心理：教学/课堂/教师选择', sub: '高频客观题集中营，刷一遍稳拿分', course: '教育心理学', chapters: ['教学设计与评估', '课堂管理', '教师心理'], filter: '选择' }
+        ]
+      },
+      '2026-12-26': {
+        phase: '第9天 · 清红灯',
+        tasks: [
+          { id: 't-1226-1', cls: 'jds', tag: '近代史红灯', title: '近代史全科「🔴 弱项」清零', sub: '把一轮点过不会/模糊的题全部过一遍', course: '中国近代史纲要', chapters: null, filter: 'weak' },
+          { id: 't-1226-2', cls: 'jds', tag: '近代史大题', title: '近代史论述题 8 道过框架', sub: '不背全文，只用口诀核对关键词骨架', course: '中国近代史纲要', chapters: null, filter: '论述' }
+        ]
+      },
+      '2026-12-27': {
+        phase: '第10天 · 清红灯',
+        tasks: [
+          { id: 't-1227-1', cls: 'rgx', tag: '人格红灯', title: '人格心理全科「🔴 弱项」清零', sub: '重点补齐卡壳的名解和流派概念', course: '人格心理学', chapters: null, filter: 'weak' },
+          { id: 't-1227-2', cls: 'rgx', tag: '人格论述', title: '人格心理 8 道案例论述通刷', sub: '练“理论定位 + 结合案例”的答题套路', course: '人格心理学', chapters: null, filter: '论述' }
+        ]
+      },
+      '2026-12-28': {
+        phase: '第11天 · 清红灯',
+        tasks: [
+          { id: 't-1228-1', cls: 'jyx', tag: '教心红灯', title: '教育心理全科「🔴 弱项」清零', sub: '把错过的选择题和主观题红灯全消掉', course: '教育心理学', chapters: null, filter: 'weak' },
+          { id: 't-1228-2', cls: 'jyx', tag: '教心简答', title: '教育心理简答 + 论述二轮', sub: '看题干 10 秒内能说出关键词就算过', course: '教育心理学', chapters: null, filter: '简答' }
+        ]
+      },
+      '2026-12-29': {
+        phase: '第12天 · 清红灯',
+        tasks: [
+          { id: 't-1229-1', cls: 'zzs', tag: '政思二轮', title: '中外政治思想史 34 题速通', sub: '重点盯三巨头契约论对比、先秦四家、黄宗羲', course: '中外政治思想史', chapters: null, filter: 'all' }
+        ]
+      },
+      '2026-12-30': {
+        phase: '第13天 · 考前保底',
+        tasks: [
+          { id: 't-1230-1', cls: 'jyx', tag: '教心冲刺', title: '提前保底 1/3：教育心理弱项', sub: '免得 1/2 考完两门来不及复习', course: '教育心理学', chapters: null, filter: 'weak' },
+          { id: 't-1230-2', cls: 'zzs', tag: '政思冲刺', title: '提前保底 1/3：政治思想史弱项', sub: '重点扫一遍 20 个名解和 4 道论述', course: '中外政治思想史', chapters: null, filter: 'weak' }
+        ]
+      },
+      '2026-12-31': {
+        phase: '第14天 · 冲刺1/2两科',
+        tasks: [
+          { id: 't-1231-1', cls: 'jds', tag: '近代史冲刺', title: '全力冲刺 1/2：近代史弱项 + 简答', sub: '只刷红灯和简答关键词，不碰冷门', course: '中国近代史纲要', chapters: null, filter: 'weak' },
+          { id: 't-1231-2', cls: 'rgx', tag: '人格冲刺', title: '全力冲刺 1/2：人格心理全科快扫', sub: '41 题容量小，一晚就能闭眼串完', course: '人格心理学', chapters: null, filter: 'all' }
+        ]
+      },
+      '2027-01-01': {
+        phase: '第15天 · 考前夜',
+        tasks: [
+          { id: 't-0101-1', cls: 'jds', tag: '近代史终极', title: '上午：近代史红灯清零', sub: '只看红灯题，晚上 22:30 准时睡觉保状态', course: '中国近代史纲要', chapters: null, filter: 'weak' },
+          { id: 't-0101-2', cls: 'rgx', tag: '人格终极', title: '下午：人格心理红灯 + 大题骨架', sub: '把 8 个案例套路在脑子里过一遍', course: '人格心理学', chapters: null, filter: 'weak' }
+        ]
+      },
+      '2027-01-02': {
+        phase: '🔥 考试日 1',
+        exam: true,
+        tasks: [
+          { id: 't-0102-1', cls: 'exam', tag: '🔥考2门', title: '正式考试：近代史 + 人格心理学', sub: '放平心态，主观题分点写 + 关键词放每条开头！', course: null },
+          { id: 't-0102-2', cls: 'jyx', tag: '晚间教心', title: '考完当晚：扫教育心理红灯', sub: '轻装过一遍红灯题，明天稳上场', course: '教育心理学', chapters: null, filter: 'weak' },
+          { id: 't-0102-3', cls: 'zzs', tag: '晚间政思', title: '考完当晚：扫政治思想史红灯', sub: '睡前过一遍 20 名解关键词即可', course: '中外政治思想史', chapters: null, filter: 'weak' }
+        ]
+      },
+      '2027-01-03': {
+        phase: '🔥 考试日 2 · 收官',
+        exam: true,
+        tasks: [
+          { id: 't-0103-1', cls: 'exam', tag: '🔥考2门', title: '正式考试：教育心理学 + 中外政治思想史', sub: '四科完美收官，考完彻底解放！🎉', course: null }
+        ]
+      }
+    };
+
     const STORAGE_KEY = 'fudan_2026b_exam_v1';
     const COURSES = ['全部', '中国近代史纲要', '教育心理学', '人格心理学', '中外政治思想史'];
     const COURSE_SHORT = {
@@ -911,9 +1250,13 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!parsed.checkedTasks) parsed.checkedTasks = {};
+          return parsed;
+        }
       } catch (e) {}
-      return { records: {}, today: { date: todayStr(), count: 0 }, theme: 'auto', shuffle: false };
+      return { records: {}, checkedTasks: {}, today: { date: todayStr(), count: 0 }, theme: 'auto', shuffle: false };
     }
 
     function saveState() {
@@ -925,7 +1268,14 @@
       state.today = { date: todayStr(), count: 0 };
     }
 
-    let viewMode = 'map';
+    function isoDate(d) {
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${d.getFullYear()}-${m}-${day}`;
+    }
+
+    let viewMode = 'cal';
+    let selectedDate = STUDY_PLAN[isoDate(new Date())] ? isoDate(new Date()) : '2026-12-18';
     let activeCourse = '全部';
     let activeFilter = 'all';
     let activeBlock = null;
@@ -935,8 +1285,11 @@
     let selectedOpts = new Set();
     let choiceSubmitted = false;
 
+    const elTabCal = document.getElementById('tabCal');
     const elTabMap = document.getElementById('tabMap');
     const elTabStudy = document.getElementById('tabStudy');
+    const elCalView = document.getElementById('calView');
+    const elCalInner = document.getElementById('calInner');
     const elScopeLabel = document.getElementById('scopeLabel');
     const elMapView = document.getElementById('mapView');
     const elMapInner = document.getElementById('mapInner');
@@ -993,11 +1346,16 @@
 
     function setViewMode(mode) {
       viewMode = mode;
+      elTabCal.classList.toggle('active', mode === 'cal');
       elTabMap.classList.toggle('active', mode === 'map');
       elTabStudy.classList.toggle('active', mode === 'study');
+      elCalView.classList.toggle('active', mode === 'cal');
       elMapView.classList.toggle('active', mode === 'map');
       elStudyWrap.classList.toggle('active', mode === 'study');
-      if (mode === 'map') {
+      if (mode === 'cal') {
+        renderCalendar();
+        renderHeader();
+      } else if (mode === 'map') {
         renderMap();
         renderHeader();
       } else {
@@ -1087,6 +1445,101 @@
 
       document.getElementById('orderSeqBtn').classList.toggle('active', !state.shuffle);
       document.getElementById('orderRandBtn').classList.toggle('active', !!state.shuffle);
+    }
+
+    function renderCalendar() {
+      const todayIso = isoDate(new Date());
+      const examStart = new Date(2027, 0, 2);
+      const nowDay = new Date();
+      nowDay.setHours(0, 0, 0, 0);
+      const diffDays = Math.max(0, Math.ceil((examStart - nowDay) / 86400000));
+
+      // 3 weeks: 2026-12-14 (Mon) to 2027-01-03 (Sun)
+      const days = [];
+      const cur = new Date(2026, 11, 14);
+      for (let i = 0; i < 21; i++) {
+        days.push(new Date(cur));
+        cur.setDate(cur.getDate() + 1);
+      }
+
+      const cellsHtml = days.map(d => {
+        const key = isoDate(d);
+        const plan = STUDY_PLAN[key];
+        const isToday = key === todayIso;
+        const isSel = key === selectedDate;
+        const isJan = d.getMonth() === 0;
+        const numLabel = (d.getDate() === 1 && isJan) ? '1/1' : String(d.getDate());
+        const allChecked = plan && plan.tasks.length > 0 && plan.tasks.every(t => state.checkedTasks[t.id]);
+
+        let evHtml = '';
+        if (plan) {
+          evHtml = plan.tasks.slice(0, 2).map(t => `<div class="cal-ev ev-${t.cls}">${escapeHtml(t.tag)}</div>`).join('');
+          if (plan.tasks.length > 2) evHtml += `<div class="cal-ev" style="color:var(--text-3);padding:0 2px">+${plan.tasks.length - 2}项</div>`;
+        }
+
+        return `
+          <button class="cal-cell ${!plan ? 'muted' : ''} ${isSel ? 'selected' : ''}" data-cal-date="${key}">
+            <div class="cal-day-row">
+              <span class="cal-num ${isToday ? 'today' : ''} ${d.getDate() === 1 && isJan ? 'jan' : ''}">${numLabel}</span>
+              ${allChecked ? '<span class="cal-done-dot"></span>' : ''}
+            </div>
+            ${evHtml}
+          </button>`;
+      }).join('');
+
+      const selPlan = STUDY_PLAN[selectedDate];
+      const selDateObj = new Date(selectedDate + 'T00:00:00');
+      const wkNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+      const selTitle = `${selDateObj.getMonth() + 1}月${selDateObj.getDate()}日 ${wkNames[selDateObj.getDay()]}`;
+
+      let detailHtml = '';
+      if (selPlan) {
+        const rows = selPlan.tasks.map(t => {
+          const checked = !!state.checkedTasks[t.id];
+          return `
+            <div class="ev-row c-${t.cls}">
+              <button class="ev-check ${checked ? 'checked' : ''}" data-toggle-task="${t.id}" title="标记完成">${checked ? '✓' : ''}</button>
+              <div class="ev-body">
+                <div class="ev-title" style="${checked ? 'text-decoration:line-through;opacity:0.6' : ''}">${escapeHtml(t.title)}</div>
+                <div class="ev-sub">${escapeHtml(t.sub)}</div>
+              </div>
+              ${t.course ? `<button class="ev-go" data-launch-task="${t.id}">去刷 →</button>` : ''}
+            </div>`;
+        }).join('');
+        detailHtml = `
+          <div class="day-detail">
+            <div class="day-detail-head">
+              <div class="day-detail-title">${selTitle}</div>
+              <span class="day-phase">${escapeHtml(selPlan.phase)}</span>
+            </div>
+            <div class="ev-list">${rows}</div>
+          </div>`;
+      } else {
+        detailHtml = `
+          <div class="day-detail">
+            <div class="day-detail-head">
+              <div class="day-detail-title">${selTitle}</div>
+              <span class="day-phase">准备期</span>
+            </div>
+            <div style="font-size:13px;color:var(--text-2);line-height:1.6">
+              15 天正式作战从 <strong>12月18日（周五）</strong> 开始。点击日历上任意一天查看当天 2 门微任务，点「去刷 →」直接锁定当日板块！
+            </div>
+          </div>`;
+      }
+
+      elCalInner.innerHTML = `
+        <div class="cal-card">
+          <div class="cal-head">
+            <div class="cal-month">2026年12月 – 1月</div>
+            <span class="cal-countdown">${diffDays > 0 ? `距开考 ${diffDays} 天` : '考试进行中'}</span>
+          </div>
+          <div class="cal-weekdays">
+            <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+          </div>
+          <div class="cal-grid">${cellsHtml}</div>
+        </div>
+        ${detailHtml}
+      `;
     }
 
     function renderMap() {
@@ -1362,8 +1815,39 @@
     }
 
     // Events
+    elTabCal.addEventListener('click', () => setViewMode('cal'));
     elTabMap.addEventListener('click', () => setViewMode('map'));
     elTabStudy.addEventListener('click', () => setViewMode('study'));
+
+    elCalInner.addEventListener('click', e => {
+      const cell = e.target.closest('[data-cal-date]');
+      if (cell) {
+        selectedDate = cell.dataset.calDate;
+        renderCalendar();
+        return;
+      }
+      const chk = e.target.closest('[data-toggle-task]');
+      if (chk) {
+        const tid = chk.dataset.toggleTask;
+        state.checkedTasks[tid] = !state.checkedTasks[tid];
+        saveState();
+        renderCalendar();
+        if (state.checkedTasks[tid]) showToast('✅ 今日任务已打卡！');
+        return;
+      }
+      const go = e.target.closest('[data-launch-task]');
+      if (go) {
+        const tid = go.dataset.launchTask;
+        const plan = STUDY_PLAN[selectedDate];
+        const task = plan && plan.tasks.find(t => t.id === tid);
+        if (!task || !task.course) return;
+        activeCourse = task.course;
+        activeBlock = task.chapters ? { course: task.course, title: task.title, chapters: task.chapters } : null;
+        activeFilter = task.filter || 'all';
+        setViewMode('study');
+        return;
+      }
+    });
 
     document.getElementById('scopeTrigger').addEventListener('click', () => {
       renderFilterSheet();
@@ -1504,7 +1988,7 @@
 
     applyTheme();
     renderHeader();
-    renderMap();
+    renderCalendar();
 
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
       window.addEventListener('load', () => {
