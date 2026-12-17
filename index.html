@@ -6,6 +6,9 @@
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f7f9" />
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1115" />
   <meta name="color-scheme" content="light dark" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="期末四科" />
+  <link rel="manifest" href="./manifest.json" />
   <title>2026B 期末四科 · 框架地图 + 阶梯刷题</title>
   <style>
     :root {
@@ -1502,6 +1505,12 @@
     applyTheme();
     renderHeader();
     renderMap();
+
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
