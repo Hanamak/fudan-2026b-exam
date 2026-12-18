@@ -606,7 +606,7 @@
     .options-list { display: flex; flex-direction: column; gap: 8px; }
     .opt-btn {
       text-align: left;
-      padding: 11px 13px;
+      padding: 11px 34px 11px 13px;
       border-radius: 12px;
       border: 1.5px solid var(--border);
       background: var(--surface);
@@ -617,6 +617,21 @@
     .opt-btn:active { transform: scale(0.985); }
     .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); }
     .opt-btn.correct { border-color: var(--green); background: var(--green-soft); color: var(--text); font-weight: 600; }
+    .study-wrap[inert] .opt-btn.correct {
+      position: relative;
+      background: #15803d;
+      border-color: #15803d;
+      color: #fff;
+      font-weight: inherit;
+    }
+    .study-wrap[inert] .opt-btn.correct::after {
+      content: '✓';
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-weight: 800;
+    }
     .opt-btn.wrong { border-color: var(--red); background: var(--red-soft); color: var(--red); }
 
     .submit-multi-btn {
@@ -3171,6 +3186,7 @@ document.addEventListener('click', e => {
     let revealStep = 0;
     let selectedOpts = new Set();
     let choiceSubmitted = false;
+    let advanceTimer;
 
     const elTabCal = document.getElementById('tabCal');
     const elTabMap = document.getElementById('tabMap');
@@ -3249,6 +3265,7 @@ document.addEventListener('click', e => {
     }
 
     function setViewMode(mode, persist = true) {
+      cancelAdvance();
       viewMode = mode;
       elTabCal.classList.toggle('active', mode === 'cal');
       elTabMap.classList.toggle('active', mode === 'map');
@@ -3312,11 +3329,11 @@ document.addEventListener('click', e => {
       renderStudy(persist);
     }
 
-    function resetCardState() {
+    function resetCardState(scroll = true) {
       revealStep = 0;
       selectedOpts = new Set();
       choiceSubmitted = false;
-      try { window.scrollTo(0, 0); } catch (e) {}
+      if (scroll) window.scrollTo(0, 0);
     }
 
     function escapeHtml(str) {
@@ -3471,11 +3488,26 @@ document.addEventListener('click', e => {
       return (q.answer || '').replace(/[^A-Za-z]/g, '').toUpperCase().split('').sort().join('');
     }
 
-    function renderStudy(persist = true) {
+    function cancelAdvance() {
+      clearTimeout(advanceTimer);
+      elStudyWrap.inert = false;
+    }
+
+    function renderStudy(persist = true, delay = 0) {
+      cancelAdvance();
       if (persist) {
         state.view = 'study';
         state.session = studySession();
         saveState();
+      }
+      // 进度已保存到下一题，只让答对的选项在原位多停留一会儿。
+      if (delay) {
+        elStudyWrap.inert = true;
+        advanceTimer = setTimeout(() => {
+          window.scrollTo(0, 0);
+          renderStudy(false);
+        }, delay);
+        return;
       }
       renderHeader();
 
@@ -3644,7 +3676,7 @@ document.addEventListener('click', e => {
       return activeFilter !== 'unseen' && activeFilter !== 'easy' && queue.length > gap ? gap : 0;
     }
 
-    function rateCurrent(level) {
+    function rateCurrent(level, delay = 0) {
       if (!queue.length) return;
       const gap = retryAfter(level);
       const [q] = queue.splice(currentIdx, 1);
@@ -3663,8 +3695,8 @@ document.addEventListener('click', e => {
         showToast(`已安排 ${gap} 题后重刷`);
       } else if (level !== 'easy') showToast('已加入弱项，可稍后复习');
       if (currentIdx >= queue.length) currentIdx = 0;
-      resetCardState();
-      renderStudy();
+      resetCardState(!delay);
+      renderStudy(true, delay);
     }
 
     function handleChoiceClick(letter) {
@@ -3681,7 +3713,12 @@ document.addEventListener('click', e => {
 
     function submitChoice() {
       const answer = choiceAnswer(queue[currentIdx]);
-      if (answer && [...selectedOpts].sort().join('') === answer) return rateCurrent('easy');
+      if (answer && [...selectedOpts].sort().join('') === answer) {
+        for (const opt of elCardScroll.querySelectorAll('[data-opt]')) {
+          if (selectedOpts.has(opt.dataset.opt)) opt.classList.add('correct');
+        }
+        return rateCurrent('easy', 500);
+      }
       advanceStep();
     }
 
@@ -3820,6 +3857,7 @@ document.addEventListener('click', e => {
     });
 
     elCardScroll.addEventListener('click', e => {
+      if (elStudyWrap.inert) return;
       if (e.target.closest('[data-chapter]')) {
         const block = findBlockForQuestion(queue[currentIdx]);
         setViewMode('map');
@@ -3839,6 +3877,7 @@ document.addEventListener('click', e => {
     });
 
     elBottomInner.addEventListener('click', e => {
+      if (elStudyWrap.inert) return;
       if (e.target.closest('#stepBtn')) { advanceStep(); return; }
       if (e.target.closest('#revealAllBtn')) { revealStep = 3; showAnswer(); return; }
       if (e.target.closest('#prevBtn')) {
@@ -3894,6 +3933,7 @@ document.addEventListener('click', e => {
     });
 
     document.addEventListener('keydown', e => {
+      if (elStudyWrap.inert) return;
       if (document.getElementById('paper').open || elModal.classList.contains('open') || elFilterBackdrop.classList.contains('open') || viewMode !== 'study') return;
       if (e.code === 'Space' && !e.target.closest('[data-opt], #submitMultiBtn')) { e.preventDefault(); if (revealStep < 3) advanceStep(); }
       else if (revealStep >= 3 && e.key === '1') rateCurrent('hard');
