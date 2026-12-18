@@ -1068,7 +1068,7 @@
         <button class="close-btn" id="closeModalBtn">关闭</button>
       </div>
       <div class="stat-grid" id="statGrid"></div>
-      <div class="sheet-group-label">进度保存在当前浏览器。换设备前请复制备份。右上角数字是今日自评次数。</div>
+      <div class="sheet-group-label">选择题答对自动记为「秒懂」，答错展开知识脉络。右上角显示今日答对和手动自评的总次数。换设备前请复制备份。</div>
       <div class="plan-box">
         <strong>从看懂到能写</strong><br>
         1. <strong>先看「🗺️地图」</strong>，读全科主线，点开一章，尝试白纸复述。<br>
@@ -2814,7 +2814,7 @@ function studyGuide(q, block, reveal) {
   if (!reveal) return `<details class="peek"><summary>需要提示？看这道题背后的知识</summary>
     ${related.join('')}</details>`;
   return `<section class="guide-after">
-    <div class="block-top guide-kicker">把这道题放回整组知识${q.type === '选择' ? '<button class="back-up" data-locate>定位本题 ↓</button>' : ''}</div>
+    <div class="block-top guide-kicker">知识脉络${q.type === '选择' ? '<button class="back-up" data-locate>定位本题 ↓</button>' : ''}</div>
     ${related.join('')}
     <details class="chapter-extra">
       <summary>串起整章 · ${escapeHtml(block.title)}</summary>
@@ -3467,6 +3467,10 @@ document.addEventListener('click', e => {
       `;
     }
 
+    function choiceAnswer(q) {
+      return (q.answer || '').replace(/[^A-Za-z]/g, '').toUpperCase().split('').sort().join('');
+    }
+
     function renderStudy(persist = true) {
       if (persist) {
         state.view = 'study';
@@ -3500,7 +3504,7 @@ document.addEventListener('click', e => {
       const [stCls, stTxt] = stMap[rec.level] || stMap.new;
 
       const isChoice = q.type === '选择' && Array.isArray(q.options) && q.options.length > 0;
-      const cleanAnswer = (q.answer || '').replace(/[^A-Za-z]/g, '').toUpperCase();
+      const cleanAnswer = choiceAnswer(q);
       const isMulti = cleanAnswer.length > 1;
 
       let html = `
@@ -3665,9 +3669,7 @@ document.addEventListener('click', e => {
 
     function handleChoiceClick(letter) {
       if (choiceSubmitted) return;
-      const q = queue[currentIdx];
-      const cleanAnswer = (q.answer || '').replace(/[^A-Za-z]/g, '').toUpperCase();
-      if (cleanAnswer.length > 1) {
+      if (choiceAnswer(queue[currentIdx]).length > 1) {
         if (selectedOpts.has(letter)) selectedOpts.delete(letter);
         else selectedOpts.add(letter);
         renderStudy();
@@ -3678,9 +3680,9 @@ document.addEventListener('click', e => {
     }
 
     function submitChoice() {
-      choiceSubmitted = true;
-      revealStep = 3;
-      showAnswer();
+      const answer = choiceAnswer(queue[currentIdx]);
+      if (answer && [...selectedOpts].sort().join('') === answer) return rateCurrent('easy');
+      advanceStep();
     }
 
     function openStats() {
@@ -3893,7 +3895,7 @@ document.addEventListener('click', e => {
 
     document.addEventListener('keydown', e => {
       if (document.getElementById('paper').open || elModal.classList.contains('open') || elFilterBackdrop.classList.contains('open') || viewMode !== 'study') return;
-      if (e.code === 'Space') { e.preventDefault(); if (revealStep < 3) advanceStep(); }
+      if (e.code === 'Space' && !e.target.closest('[data-opt], #submitMultiBtn')) { e.preventDefault(); if (revealStep < 3) advanceStep(); }
       else if (revealStep >= 3 && e.key === '1') rateCurrent('hard');
       else if (revealStep >= 3 && e.key === '2') rateCurrent('mid');
       else if (revealStep >= 3 && e.key === '3') rateCurrent('easy');
