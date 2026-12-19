@@ -1037,6 +1037,11 @@
 
 
     .wrong-label{color:var(--red);font-weight:600;font-size:14px}
+    .short-answer .guide-kicker {margin:14px 0 8px}
+    .short-answer .book {margin-top:10px;border-top:1px solid var(--border)}
+    .short-answer .book .source-note {margin-bottom:10px}
+    .short-index {padding:13px;background:var(--accent-soft);border-radius:12px;font-size:14px}
+    .short-index>b {color:var(--accent)}
   </style>
 </head>
 <body>
@@ -1159,6 +1164,26 @@ const typeLabel = t => ({'选择':'选择题','名解':'名词解释','简答':'
 const refOf = key => key.startsWith('src-') ? SOURCES_BY_KEY.get(key.slice(4)) : BY_ID.get(key);
 const refCode = item => item.primary ? item.ids[0] : 'src-' + item.key;
 let mapCourse;
+const ZZS_SHORT = {"zzs-01":{"title":"双城论","hint":"奥古斯丁说的两座城，按人最终能否得救来分。","body":["奥古斯丁在《上帝之城》中，依据原罪与恩典理论，把人分属的两座“城”称为上帝之城和世人之城。","上帝之城的圣者蒙受恩典，获得永生。世人之城的人即使生活富足，仍要受罚。奥古斯丁因此劝人行善。"]},"zzs-02":{"title":"神学政治观","hint":"中世纪西欧用宗教信仰解释谁有权统治。","body":["神学政治观是基督教神学在政治上的体现。它把《圣经》当作判断是非的最高权威，把爱上帝当作首要道德准则。","它主张王权神授、教权高于王权，既维护封建统治，也巩固了教会的地位。"]},"zzs-03":{"title":"但丁","hint":"但丁想结束割据，让意大利统一、社会安定。","body":["但丁是意大利文艺复兴的先驱，著有《神曲》和《论世界帝国》。他主张由一位最高君主统治统一的世界帝国，借此实现和平。","他认为君民利益一致，主张教权与王权各有分工，反对君主的权力来自教皇。"]},"zzs-04":{"title":"文艺复兴","hint":"借古希腊、古罗马的文化，表达对人的重视。","body":["文艺复兴是13世纪末兴起于意大利、16世纪盛行于欧洲的思想文化运动。","新兴资产阶级知识分子研究古希腊、古罗马的艺术文化，通过文艺创作宣传人文精神。它推动了科学和艺术的发展，揭开欧洲近代史的序幕。"]},"zzs-05":{"title":"马基雅维利","hint":"他关心的是统治者怎样取得权力、守住国家。","body":["马基雅维利是意大利文艺复兴时期的政治思想家，代表作是《君主论》。他把政治与道德分开，从人性恶出发，把政治看成争夺和维持权力的活动。","他主张国家利益至上，建立统一、强大的中央集权民族国家，反对封建割据和教会干涉政治。他是近代西方政治学的奠基人之一。"]},"zzs-06":{"title":"莫尔","hint":"看到圈地给百姓带来的苦难，他写出了一个理想社会。","body":["莫尔是英国文艺复兴的先驱之一，也是英国早期空想社会主义者。他受柏拉图《理想国》影响，于1516年发表《乌托邦》。","他用对话和游记的形式揭露圈地运动等社会弊端，描绘理想社会。“乌托邦”由此成为空想社会主义的代称。"]},"zzs-07":{"title":"霍布斯","hint":"人都想保全自己，为什么最后愿意服从国家？","body":["霍布斯是17世纪英国唯物主义哲学家和政治思想家，代表作是《利维坦》。他把机械唯物论和几何学的推理方法用于政治研究。","他从人的利己本性出发，用自然法和社会契约解释国家怎样产生、权力从哪里来，建立了他所说的“政治科学”。"]},"zzs-08":{"title":"洛克","hint":"政府的任务是保护权利，政府本身也要受限制。","body":["洛克是英国早期自由主义的代表，著有《政府论》。他认为人人生来就有生命、自由和财产三项不可剥夺的自然权利。","为了保障这些权利，他主张法治和分权，支持以议会为最高权力机关的君主立宪制。这为西方自由主义奠定了基础。"]},"zzs-09":{"title":"孟德斯鸠","hint":"谁来防止掌权者滥用权力？让权力彼此制约。","body":["孟德斯鸠是18世纪法国启蒙思想家，1748年发表《论法的精神》。他为保障政治自由，提出分权制衡学说。","立法、行政、司法三权应分开行使、相互制约。这一学说影响了美国和法国的革命以及近代国家的制度设计。"]},"zzs-10":{"title":"卢梭","hint":"他追问两个问题。人为什么不平等？国家主权属于谁？","body":["卢梭是18世纪法国启蒙思想家、激进民主主义者。他在《论人类不平等的起源和基础》中，分析了私有制、国家和法律在不平等发展中的作用。","他在《社会契约论》中系统论证人民主权，主张主权属于人民，推动主权学说从君主主权转向人民主权。"]},"zzs-11":{"title":"社会契约论","hint":"用人与人之间的约定，解释国家和政治权力的来源。","body":["社会契约论是17、18世纪西方重要的政治理论。它用订立契约来说明国家的产生、发展和解体，也讨论如何保障个人权利。","霍布斯用契约解释人们为什么建立强大主权，卢梭用契约论证主权属于人民。两人从同一思路得出了不同结论。"]},"zzs-12":{"title":"功利主义","hint":"怎样判断一部法律好不好？边沁主张看它给多少人带来多少幸福。","body":["边沁认为人有趋乐避苦的本性，个人利益是行为的基本动因。功利主义以“最大多数人的最大幸福”为根本原则。","他认为快乐和痛苦只有量的差别，可以计算。因此可以比较法律带来的幸福和痛苦，判断立法效果，改进制度。"]},"zzs-13":{"title":"群己权界论","hint":"社会可以管到哪里，个人又有哪些自由？","body":["严复把穆勒的《论自由》译作《群己权界论》。“群”指社会公共领域，“己”指个人私人领域。","公共领域讲权力和民主，私人领域讲权利和自由。群己权界就是划清社会权力与个人自由的界限。"]},"zzs-14":{"title":"道家学派","hint":"治理国家要顺应自然规律，少作强制干预。","body":["道家是先秦的重要学派，创始人是老子，代表作是《道德经》，代表人物还有庄子。","道家以“道”为核心，主张“因道”，即政治行为应遵循自然规律。落实到治国上，就是主张无为政治。"]},"zzs-15":{"title":"法家学派","hint":"法家关心君主怎样维持秩序、富国强兵。","body":["法家兴盛于战国，代表人物有慎到、申不害、商鞅、韩非等。","法家强调国家强制力，主张用法、术、势维护秩序，支持君主专制，认为君权和君主利益至上。在富国强兵上，主张重视农业和战争，即“耕战”。"]},"zzs-16":{"title":"董仲舒","hint":"他用“天”说明君主为什么有权，也用“天”限制君主。","body":["董仲舒是汉代儒学家，著有《春秋繁露》。他发挥《春秋·公羊传》的大一统思想，吸收墨家、法家和阴阳家等学说，提出天人合一政治论。","他借天道论证君权至上和等级秩序，同时主张以天制约君主。这为汉武帝独尊儒术提供了理论依据。"]},"zzs-17":{"title":"独尊儒术","hint":"汉初重在恢复经济，国家强盛后更重视统一思想。","body":["汉初盛行主张清静无为的黄老思想。随着政权巩固，统治者需要新的治国思想。","董仲舒改造儒学，用天人合一、大一统和纲常理论维护君权与社会秩序。汉武帝推行“罢黜百家，独尊儒术”，儒学由此成为官方指导思想和传统政治思想的主流。"]},"zzs-18":{"title":"韩愈的道统论","hint":"韩愈想说明儒家的“道”讲什么，又是怎样传下来的。","body":["韩愈为排斥佛、道两家并振兴儒学，提出道统论。他把仁义看作儒家之道的核心，主张“仁存乎内，义见乎行”，把内心修养落实到行动和政治中。","他构建了一套儒家之道代代相传的体系，借此提高儒学的理论地位，维护儒学的正统性。"]},"zzs-19":{"title":"范仲淹","hint":"要减少冗官，先改变官员怎样选、怎样升、怎样降。","body":["范仲淹是宋代政治家、军事家和文学家，著有《范文正公文集》。他推动庆历新政，以“明黜陟、精贡举、抑侥幸”等措施改革官员选拔和管理，减少冗官、提高效率。","他还重视选拔军事人才。新政虽因守旧官僚反对而失败，却为后来的王安石变法提供了经验。"]},"zzs-20":{"title":"黄宗羲","hint":"天下和君主，究竟谁是主人？","body":["黄宗羲是明末清初的思想家，曾参加复社和抗清斗争，后来拒绝与清廷合作，转而著述。","他批判地继承传统思想，主张“天下为主，君为客”，并提出学校议政，让学校参与讨论公共事务。这些思想影响了清末维新思潮。"]},"zzs-21":{"title":"柏拉图的正义理论，内容和实质是什么？","hint":"先说谁做什么，再说这种分工最终为了谁。","body":["提出问题。柏拉图在《理想国》中从个人正义谈到城邦正义，追问怎样组织城邦才算正义。","内容是各司其职。哲学家负责统治，军人负责保卫，生产者负责生产。三个等级各守本职、彼此合作，城邦就能实现正义。","实质是整体主义。柏拉图把城邦的和谐、统一和强盛放在首位，要求个人服从整体、为城邦服务。","影响。他用理想国家对照现实国家，开创了西方乌托邦主义传统。"]},"zzs-22":{"title":"什么是哲学家治国？","hint":"柏拉图为什么偏偏要让哲学家当国王？他看重的是知识和德行。","body":["含义。柏拉图主张由少数真正的哲学家掌握城邦最高权力，称为“哲学王”。","知识依据。普通人多有关于现象的意见，哲学家能把握事物的本质，即“理念”。治国需要专门知识，按社会分工原则，应由懂得怎样治理城邦的人来统治。","道德依据。柏拉图接受“美德即知识”的观点，认为真正认识善的人才能行善。因此在他看来，哲学家也最有德行。","结论。哲学家治国把智慧、真知、德行和最高权力结合起来，以实现理想城邦。"]},"zzs-23":{"title":"简述亚里士多德的政体理论。","hint":"用两个问题分类。几个人掌权？他们为谁谋利益？","body":["分类标准。亚里士多德在《政治学》中按掌权人数和统治目的，把政体分成两类六种。为公共利益的是正宗政体，为统治者自身利益的是变态政体。","一人掌权。为公是君主制，为私是僭主制。","少数人掌权。为公是贵族制，为私是寡头制。","多数人掌权。为公是共和制，为私是平民制。","意义。这种分法把权力归属和统治目的结合起来，为比较不同国家的政体提供了方法。"]},"zzs-24":{"title":"霍布斯如何解释国家的起源？","hint":"人都想保护自己，为什么愿意把权力交出去？","body":["人性。霍布斯认为人有利己的本性，行动时会趋利避害。","自然状态。没有共同权力时，人人平等自由，又都追求自己的利益，容易陷入相互争斗的战争状态。","自然法。理性要求人寻求并信守和平，必要时保护自己。但只靠劝人守约，无法保证大家都守约。","社会契约。为了自保，人们彼此订约，把原有的绝对权利和权力交给一个人或一个集体，让它代表共同意志，国家由此产生。","主权的特点。订约的是人民，主权者没有参加契约。按霍布斯的逻辑，主权者不受这份契约约束，拥有绝对权力。"]},"zzs-25":{"title":"简述墨家的尚贤思想。","hint":"选谁做官，怎样让他能办事，做不好怎么办？","body":["背景和原则。墨子认为任人唯亲会导致政治混乱，主张尚贤，即按德行和才能选人，不限亲疏、贫富和出身。","用人办法。“能则举之，无能则下之”。有能力就提拔，不能胜任就撤换，官位不应由贵族长期独占。","贤才标准。对上要忠于职守，为君主办事。对下要帮助和教育百姓，解决温饱、维护秩序。","实施与意义。为贤才“置三本”，保障相应的政治地位、经济待遇和办事条件。这反映了新兴士阶层的要求，也在一定程度上符合百姓的愿望。"]},"zzs-26":{"title":"简述荀子的礼治思想。","hint":"欲望多、资源少，大家都要争。荀子用一个“分”字来解释礼的作用。","body":["礼的起源。人的欲望没有止境，资源却有限。若利益、地位和职责都没有分界，就容易发生争夺。圣人因此制定礼，协调关系。","分物以养体。用规则分配物资，协调有限的资源与人的需要。","等级之分。规定尊卑贵贱的次序，并据此分配物资。","职业分工。不同职业的人各守其业、各尽其职，使社会正常运转。","地位。荀子把礼看作治国治民的基本手段，也是个人与国家生存发展的必要条件。"]},"zzs-27":{"title":"亚里士多德怎样解释城邦的起源、本质和目的？","hint":"家庭能解决日常生活，为什么还要组成城邦？","body":["起源。人天生倾向于共同生活。家庭为满足更广泛的需要而联合成村社，多个村社再联合成城邦。城邦是自然发展的结果。","本质。城邦是由自由、平等的公民组成的自治团体。公民享有政治权利，各有分工，共同组成能自给自足的有机整体。统治权来自自由人的委托。","目的。城邦追求“至善”，也就是让公民过优良的生活，使人的本性得到充分发展。","局限。他所说的平等只适用于公民，奴隶、外邦人和妇女被排除在政治权利之外。"]},"zzs-28":{"title":"试述孟德斯鸠的分权学说。","hint":"把权力分给三方之后，怎样防止其中一方滥用权力？","body":["目的。要保障政治自由，就要防止滥用权力。因此，孟德斯鸠提出“以权力制约权力”。","分权。立法权负责制定、修改和废止法律，行政权负责执行法律，司法权负责裁决纠纷和惩罚犯罪。三权不能集中在同一个人或机关手中。","制衡。三种权力还要相互约束、保持平衡，尤其要重视行政权与立法权之间的制约。","意义。他把分权和制衡结合起来，成为近代资本主义国家政治制度的重要组织原则。"]},"zzs-29":{"title":"试述儒家学派政治思想的基本特征。","hint":"儒家讲三个问题。人各守什么规矩？怎样对待百姓？统治者自己该怎么做？","body":["礼治与正名。用礼规定尊卑上下的秩序。正名要求人的实际行为符合其身份和职责，以此稳定社会关系。","仁与仁政。孔子讲“克己复礼”和“仁者爱人”。孟子从性善论出发，主张让百姓有稳定生计，赋税和徭役有定制，减轻刑罚，保护工商业。","德治与教化。统治者先修养自身、以身作则。孔子主张“庶、富、教”，先吸引百姓安居，再使生活富裕，进而施行教化。"]},"zzs-30":{"title":"如何评价郝经的“用夏变夷”思想？","hint":"郝经用什么标准判断蒙古统治者有没有资格治理中原？","body":["背景。蒙古统治中原后，儒生面临是否承认并辅佐新政权的问题。郝经主张推动统治者接受汉法，以儒学指导政治。","核心。“能行中国之道，则中国之主也。”郝经把是否遵行儒道看作判断统治权是否合法、百姓是否应当服从的依据。","政治作用。这是儒家在新形势下对华夷之辨的调整。它为蒙古统治者取得统治合法性提供了途径，也为儒生与新政权合作提供了理由。","历史意义。这一思想体现了儒家文化的适应能力，客观上促进了汉蒙文化交流和儒学的延续。"]}};
+function politicsShort(entry) {
+  return entry.primary && ZZS_SHORT[entry.ids[0]];
+}
+
+function shortAnswer(entry, hintOnly = false) {
+  const brief = politicsShort(entry);
+  const lines = brief.body.map((line,i) => {
+    const end = entry.type === '简答' ? line.indexOf('。') : -1;
+    const label = end>0 && end<=13 ? '<b>' + escapeHtml(line.slice(0,end)) + '</b>　' : '';
+    return `<p class="original-line">${label ? label + escapeHtml(line.slice(end+1)) : escapeHtml(line)}</p>`;
+  }).join('');
+  return `<div class="short-answer">
+    <p class="guide-tip"><b>先想一句</b> ${escapeHtml(brief.hint)}</p>
+    ${hintOnly ? '' : `<h4 class="guide-kicker">精简版 · 按总复习整理</h4>
+      <div class="original-body">${lines}</div>
+      <details class="book"><summary>对照完整原文</summary>${reference(entry)}<h4>${escapeHtml(entry.title)}</h4>${originalBody(entry)}</details>`}
+  </div>`;
+}
+
 
 function originalText(entry) {
   const lines = entry.body.filter(s => s.trim());
@@ -1221,15 +1246,16 @@ function readAnswer(id, recall = false, stack = []) {
   const title = recall ? '白纸练习' : COURSE_SHORT[item.course] + ' · ' + typeLabel(item.type);
   const source = ORIGINALS.filter(e => e.source === item.source);
   const index = source.indexOf(item);
-  const content = discrepancy(item) + answerText(item) + originalBody(item);
+  const brief = politicsShort(item);
+  const content = brief ? shortAnswer(item) : discrepancy(item) + answerText(item) + originalBody(item);
   const details = item.options?.map(o => `<div class="read-option">${escapeHtml(o)}</div>`).join('') || '';
   sheet.setAttribute('aria-label', title);
   sheet.innerHTML = `<div class="sheet-header"><b>${title}</b><button class="close-btn" autofocus>关闭</button></div>
-    ${reference(item,recall)}
-    <h3 class="chapter-ask">${escapeHtml(item.title)}</h3>${details}
+    ${brief ? '' : reference(item,recall)}
+    <h3 class="chapter-ask">${escapeHtml(brief ? brief.title : item.title)}</h3>${details}
     ${recall ? `<textarea rows="6" aria-label="我的答案" placeholder="只看题目，写出你记得的内容。"></textarea>
       <div class="source-note" id="draftStatus">草稿只保存在当前浏览器。</div>
-      <details class="peek"><summary>展开原文核对</summary>${content}</details>`
+      <details class="peek"><summary>${brief ? '核对精简版和原文' : '展开原文核对'}</summary>${content}</details>`
     : content + (!item.reviewOnly && (originalText(item).length || item.answer) ? '<button class="paper-btn" data-recall>白纸练习 · 遮住原文</button>' : '') + linkedText(item)}
     <div class="read-nav">
       ${stack.length ? '<button data-back>‹ 返回</button>' : ''}
@@ -1305,6 +1331,12 @@ function renderMap(course = mapCourse) {
     <section class="course-map-card" id="outline">
       <div class="course-map-head"><h2>${mapCourse}</h2><span class="course-map-stat">已秒懂 ${items.filter(q=>getRec(q.id).level==='easy').length}/${items.length}</span></div>
       <p class="source-note">点击文件名查看原文目录。查阅和白纸练习不计入刷题进度。</p>
+      ${mapCourse === '中外政治思想史' ? `<div class="book-list short-index">
+        <b>精简版 · 按总复习整理</b>
+        ${['名解','简答'].map(t=>`<details class="book" id="quick-${t}"><summary>${typeLabel(t)} · ${items.filter(q=>q.type===t).length} 题</summary>
+        ${items.filter(q=>q.type===t).map(q=>lookupButton({...q,title:politicsShort(q).title})).join('')}</details>`).join('')}
+        <p class="source-note">先读短版，再点「对照完整原文」。第二份文件里的理解性拆解保留原样。</p>
+      </div>` : ''}
       <div class="book-list">${sourceIndex(originals)}</div>
       ${alerts.length ? `<div class="comparison"><small>资料存在缺项或冲突 · 仅供对照，不计分</small>${alerts.map(q=>lookupButton(q)).join('')}</div>` : ''}
     </section>
@@ -1319,7 +1351,7 @@ function searchGuides(value) {
   const term = clean(value);
   results.hidden = !term;
   if (!term) return;
-  const hits = ORIGINALS.filter(e=>clean([e.title,e.source,...e.body,...(e.options||[])].join('')).includes(term));
+  const hits = ORIGINALS.filter(e=>clean([e.title,politicsShort(e)?.title || '',e.source,...e.body,...(e.options||[])].join('')).includes(term));
   hits.sort((a,b)=>Number(clean(b.title).includes(term))-Number(clean(a.title).includes(term)));
   results.innerHTML = hits.map(e=>lookupButton(e,true)).join('') || '未找到匹配原文。';
 }
@@ -1923,6 +1955,7 @@ document.addEventListener('click', e => {
       const [stCls, stTxt] = stMap[rec.level] || stMap.new;
 
       const isChoice = q.type === '选择' && Array.isArray(q.options) && q.options.length > 0;
+      const brief = politicsShort(q);
       const cleanAnswer = choiceAnswer(q);
       const isMulti = cleanAnswer.length > 1;
 
@@ -1938,8 +1971,8 @@ document.addEventListener('click', e => {
           </div>
         </div>
         <button class="anchor-line" data-chapter>🗺️ ${escapeHtml(blk ? blk.title : (q.chapter || q.course))}　查本章 ›</button>
-        ${reference(q,true)}
-        <div class="question">${escapeHtml(q.question)}</div>
+        ${brief ? '<p class="source-note">中外政治思想史 · 精简版与原文对照</p>' : reference(q,true)}
+        <div class="question">${escapeHtml(brief ? brief.title : q.question)}</div>
       `;
 
       if (isChoice) {
@@ -1971,7 +2004,9 @@ document.addEventListener('click', e => {
           if (picked && picked !== cleanAnswer) html += `<div class="wrong-label">你选了 ${escapeHtml(picked)}</div>`;
         }
         const paragraphs = originalText(q);
-        if (paragraphs.length) {
+        if (brief) {
+          html += shortAnswer(q, revealStep !== 3);
+        } else if (paragraphs.length) {
           const first = paragraphs.findIndex(t => !t.startsWith('教材定位') && !/[：:]$/.test(t.trim()));
           const limit = revealStep === 3 ? Infinity : Math.max(1, first + 1);
           html += `<div class="guide-kicker">${revealStep === 3 ? '本题原文' : '原文首段'}</div>
@@ -1995,11 +2030,11 @@ document.addEventListener('click', e => {
       elCardScroll.innerHTML = html;
 
       if (revealStep < 3) {
-        const hint = !isChoice && !revealStep && originalText(q).length>1;
+        const hint = !isChoice && !revealStep && (brief || originalText(q).length>1);
         elBottomInner.innerHTML = `
           <button class="nav-btn" id="prevBtn" title="上一题">‹</button>
-          <button class="reveal-btn" id="stepBtn">${isChoice ? '核对原件答案' : '查看完整原文'}</button>
-          ${hint ? '<button class="skip-reveal-btn" id="firstPara">首段</button>' : '<button class="nav-btn" id="nextBtn" title="下一题">›</button>'}
+          <button class="reveal-btn" id="stepBtn">${isChoice ? '核对原件答案' : brief ? '查看精简版' : '查看完整原文'}</button>
+          ${hint ? `<button class="skip-reveal-btn" id="firstPara">${brief ? '提示' : '首段'}</button>` : '<button class="nav-btn" id="nextBtn" title="下一题">›</button>'}
         `;
 
       } else {
